@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareConnect – Healthcare Prototype</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827; /* gray-900 */
+      --muted:#1f2937; /* gray-800 */
+      --accent:#06b6d4; /* cyan-500 */
+      --accent-2:#22c55e; /* green-500 */
+      --warn:#f59e0b; /* amber-500 */
+      --danger:#ef4444; /* red-500 */
+      --text:#e5e7eb; /* gray-200 */
+      --sub:#9ca3af; /* gray-400 */
+      --ring:0 0 0 2px rgba(6,182,212,.35);
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(14,165,233,.12), transparent 60%),
+                  radial-gradient(1000px 600px at 110% 10%, rgba(34,197,94,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    .hidden{display:none!important}
+    .grid{display:grid;gap:18px}
+    .grid-2{grid-template-columns: repeat(2, minmax(0,1fr))}
+    .grid-3{grid-template-columns: repeat(3, minmax(0,1fr))}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.07); border-radius:var(--radius); box-shadow:var(--shadow);}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .card-body{padding:18px}
+    .title{font-size:28px;font-weight:800;letter-spacing:.3px}
+    .subtitle{font-size:14px;color:var(--sub)}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    input, select, textarea{
+      width:100%; padding:12px 14px; background:var(--muted); color:var(--text); border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; outline:none; transition:.2s border-color, .2s box-shadow;
+    }
+    input:focus, select:focus, textarea:focus{ box-shadow:var(--ring); border-color:var(--accent)}
+    label{font-size:12px; color:var(--sub); display:block; margin:8px 2px}
+    button{
+      background:linear-gradient(180deg, rgba(34,197,94,.25), rgba(34,197,94,.15));
+      border:1px solid rgba(34,197,94,.45); color:white; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700;
+      transition:.2s transform, .2s filter;
+    }
+    button.secondary{background:linear-gradient(180deg, rgba(6,182,212,.25), rgba(6,182,212,.15)); border-color: rgba(6,182,212,.45)}
+    button.warn{background:linear-gradient(180deg, rgba(245,158,11,.25), rgba(245,158,11,.15)); border-color:rgba(245,158,11,.5)}
+    button.danger{background:linear-gradient(180deg, rgba(239,68,68,.25), rgba(239,68,68,.15)); border-color:rgba(239,68,68,.5)}
+    button.ghost{background:transparent; border:1px dashed rgba(255,255,255,.2)}
+    button:hover{ filter:brightness(1.08)}
+    button:active{ transform: translateY(1px)}
+    .nav{
+      position:sticky; top:0; z-index:50; backdrop-filter: blur(10px);
+      background: rgba(2,6,23,.6); border-bottom:1px solid rgba(255,255,255,.06)
+    }
+    .nav .container{display:flex; align-items:center; justify-content:space-between}
+    .badge{font-size:11px; padding:4px 8px; border-radius:999px; background:rgba(6,182,212,.2); border:1px solid rgba(6,182,212,.55)}
+    .kpi{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+    .kpi .num{font-weight:900;font-size:22px}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06); font-size:12px}
+    .footer{opacity:.7; font-size:12px; padding:24px; text-align:center}
+    .table{width:100%; border-collapse: collapse}
+    .table th,.table td{border-bottom:1px solid rgba(255,255,255,.08); padding:10px 8px; text-align:left; font-size:14px}
+    .table th{color:var(--sub); font-weight:700}
+    .status{font-size:12px; padding:6px 10px; border-radius:999px; display:inline-block}
+    .status.pending{background:rgba(245,158,11,.15); border:1px solid rgba(245,158,11,.4)}
+    .status.approved{background:rgba(34,197,94,.15); border:1px solid rgba(34,197,94,.45)}
+    .status.rejected{background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.45)}
+    .flex-between{display:flex; align-items:center; justify-content:space-between}
+    .right{margin-left:auto}
+    .city-tag{display:inline-flex;align-items:center;gap:6px}
+    .city-tag i{width:6px;height:6px;background:var(--accent);border-radius:50%}
+    .hero{display:grid; grid-template-columns: 1.2fr .8fr; gap:24px; align-items:center}
+    .hero h1{font-size:38px; line-height:1.2; margin:0}
+    .hero p{color:var(--sub)}
+    .sr-only{position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden}
+    .link{color:#7dd3fc; text-decoration:underline; cursor:pointer}
+    @media(max-width:900px){
+      .grid-3{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+      .hero{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="row">
+        <div class="title">CareConnect</div>
+        <span class="badge" id="badgeEnv">Demo • LocalStorage</span>
+      </div>
+      <div class="row">
+        <a class="pill link" href="#home">Home</a>
+        <a class="pill link" href="#services">Services</a>
+        <a class="pill link" href="#dashboard">Dashboard</a>
+        <a class="pill link" href="#profile">Profile</a>
+        <button id="logoutBtn" class="ghost">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="appRoot">
+    <!-- Views will be toggled via JS -->
+
+    <!-- AUTH VIEW -->
+    <section id="authView" class="grid grid-2">
+      <div class="card">
+        <div class="card-head"><div>
+          <div class="title">Welcome back</div>
+          <div class="subtitle">Sign in to continue</div>
+        </div></div>
+        <div class="card-body">
+          <form id="loginForm" autocomplete="off">
+            <label for="loginUser">Username</label>
+            <input id="loginUser" required placeholder="e.g. admin" />
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" required placeholder="••••••" />
+            <div class="row" style="margin-top:12px">
+              <button type="submit">Login</button>
+              <button type="button" id="quickAdmin" class="secondary">Login as Admin</button>
+            </div>
+            <p class="subtitle" style="margin-top:12px">Demo admin: <b>admin</b> / <b>admin123</b></p>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div>
+          <div class="title">Create account</div>
+          <div class="subtitle">Register to book appointments & order medicine</div>
+        </div></div>
+        <div class="card-body">
+          <form id="registerForm" autocomplete="off">
+            <div class="row">
+              <div style="flex:1">
+                <label for="regUser">Username</label>
+                <input id="regUser" required placeholder="choose a username" />
+              </div>
+              <div style="flex:1">
+                <label for="regEmail">Email</label>
+                <input id="regEmail" type="email" required placeholder="you@example.com" />
+              </div>
+            </div>
+            <div class="row">
+              <div style="flex:1">
+                <label for="regPass">Password</label>
+                <input id="regPass" type="password" minlength="6" required placeholder="min 6 chars" />
+              </div>
+              <div style="flex:1">
+                <label for="regCity">City</label>
+                <select id="regCity">
+                  <option value="Pune">Pune</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Bangalore">Bangalore</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button type="submit">Create account</button>
+              <button type="reset" class="ghost">Reset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME VIEW -->
+    <section id="homeView" class="hidden">
+      <div class="hero">
+        <div class="card">
+          <div class="card-body">
+            <h1>Your health, connected.</h1>
+            <p>Book city‑based online doctor consults, order medicines with real‑time stock, and get 24×7 emergency support. CareConnect is a demo app – data is stored locally on your device for learning purposes only.</p>
+            <div class="row" style="margin-top:8px">
+              <div class="kpi"><span class="sub">Users</span><span class="num" id="kpiUsers">0</span></div>
+              <div class="kpi"><span class="sub">Appointments</span><span class="num" id="kpiAppts">0</span></div>
+              <div class="kpi"><span class="sub">Orders</span><span class="num" id="kpiOrders">0</span></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <a href="#services"><button class="secondary">Explore Services</button></a>
+              <a href="tel:112"><button class="warn">24×7 Helpline (112)</button></a>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="title">Quick actions</div></div>
+          <div class="card-body grid grid-2">
+            <div>
+              <label>Select City</label>
+              <select id="quickCity">
+                <option>Pune</option>
+                <option>Mumbai</option>
+                <option>Bangalore</option>
+              </select>
+            </div>
+            <div>
+              <label>Date</label>
+              <input id="quickDate" type="date" />
+            </div>
+            <button id="quickBook" class="secondary">Find Doctors</button>
+            <button id="quickOrder">Order Medicines</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES VIEW -->
+    <section id="servicesView" class="hidden grid grid-3">
+      <!-- Doctor Consultancy -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="title">Doctor Consultancy</div>
+            <div class="subtitle city-tag"><i></i> Cities: Pune • Mumbai • Bangalore</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div style="flex:1">
+              <label>City</label>
+              <select id="docCity">
+                <option>Pune</option>
+                <option>Mumbai</option>
+                <option>Bangalore</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <label>Speciality</label>
+              <select id="docSpec">
+                <option>General Physician</option>
+                <option>Dermatology</option>
+                <option>Pediatrics</option>
+                <option>Cardiology</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div style="flex:1">
+              <label>Date</label>
+              <input type="date" id="docDate" />
+            </div>
+            <div style="flex:1">
+              <label>Time</label>
+              <input type="time" id="docTime" />
+            </div>
+          </div>
+          <div class="row">
+            <input id="docNotes" placeholder="Add a note for the doctor (optional)" />
+          </div>
+          <div class="row">
+            <button id="findDoctors" class="secondary">Search Doctors</button>
+            <button id="bookDoctor">Book Appointment</button>
+          </div>
+          <div id="doctorResults" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- Medicine Order -->
+      <div class="card">
+        <div class="card-head">
+          <div><div class="title">Medicines & Delivery</div>
+          <div class="subtitle">Online payment only • Admin approval required</div></div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <input id="medSearch" placeholder="Search medicine (e.g. Paracetamol)" />
+            <button id="resetMed" class="ghost">Reset</button>
+          </div>
+          <div id="medicineList" style="max-height:280px; overflow:auto; margin-top:8px"></div>
+          <div class="row" style="margin-top:12px">
+            <div class="right">Cart: <span id="cartCount">0</span> items • ₹<span id="cartTotal">0</span></div>
+          </div>
+          <hr style="border-color:rgba(255,255,255,.06)" />
+          <form id="checkoutForm">
+            <div class="row">
+              <div style="flex:1">
+                <label>Delivery Address</label>
+                <textarea id="shipAddress" rows="3" required placeholder="House no, Street, Area, City, Pincode"></textarea>
+              </div>
+              <div style="flex:1">
+                <label>Payment (Online only)</label>
+                <div class="grid">
+                  <input id="cardName" placeholder="Name on card" required />
+                  <input id="cardNumber" placeholder="Card number" pattern="[0-9 ]{12,19}" required />
+                  <div class="row">
+                    <input id="cardExp" placeholder="MM/YY" style="flex:1" required />
+                    <input id="cardCvv" placeholder="CVV" style="flex:.6" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button type="submit">Pay & Place Order</button>
+              <span class="subtitle">Your order remains <b>Pending</b> until admin approval.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 24x7 Helpline -->
+      <div class="card">
+        <div class="card-head">
+          <div><div class="title">24×7 Helpline</div>
+          <div class="subtitle">Instant emergency dial for India</div></div>
+        </div>
+        <div class="card-body">
+          <p>If you are facing a medical emergency, click the button below to open your device dialer and call the pan‑India emergency number.</p>
+          <a href="tel:112"><button class="warn" style="font-size:18px; padding:14px 18px">Call 112 Now</button></a>
+          <p class="subtitle" style="margin-top:8px">Note: On desktops, the dialer may open in a connected phone app.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW (User & Admin) -->
+    <section id="dashboardView" class="hidden grid grid-3">
+      <div class="card">
+        <div class="card-head"><div class="title">My Appointments</div></div>
+        <div class="card-body">
+          <table class="table" id="apptTable"><thead>
+            <tr><th>City</th><th>Speciality</th><th>Date</th><th>Time</th><th>Status</th></tr>
+          </thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="title">My Orders</div></div>
+        <div class="card-body">
+          <table class="table" id="orderTable"><thead>
+            <tr><th>Items</th><th>Total (₹)</th><th>Placed</th><th>Status</th></tr>
+          </thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="card" id="adminPanel" class="hidden">
+        <div class="card-head" style="gap:8px">
+          <div>
+            <div class="title">Admin Console</div>
+            <div class="subtitle">Approve appointments & orders, view users & database</div>
+          </div>
+          <button id="wipeDb" class="danger">Factory Reset</button>
+        </div>
+        <div class="card-body">
+          <div class="grid">
+            <details open>
+              <summary class="pill">Pending Approvals</summary>
+              <div class="grid grid-2">
+                <div>
+                  <h4>Appointments</h4>
+                  <table class="table" id="adminAppt"><thead>
+                    <tr><th>User</th><th>City</th><th>Spec</th><th>Date</th><th>Time</th><th>Action</th></tr>
+                  </thead><tbody></tbody></table>
+                </div>
+                <div>
+                  <h4>Orders</h4>
+                  <table class="table" id="adminOrders"><thead>
+                    <tr><th>User</th><th>Items</th><th>Total</th><th>Action</th></tr>
+                  </thead><tbody></tbody></table>
+                </div>
+              </div>
+            </details>
+            <details>
+              <summary class="pill">Users</summary>
+              <table class="table" id="adminUsers"><thead>
+                <tr><th>Username</th><th>Email</th><th>City</th><th>Role</th></tr>
+              </thead><tbody></tbody></table>
+            </details>
+            <details>
+              <summary class="pill">Database (localStorage)</summary>
+              <pre id="dbDump" style="white-space:pre-wrap; background:rgba(0,0,0,.35); padding:12px; border-radius:12px"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="profileView" class="hidden">
+      <div class="card">
+        <div class="card-head"><div class="title">My Profile</div></div>
+        <div class="card-body grid grid-2">
+          <div>
+            <label>Username</label>
+            <input id="profUser" disabled />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="profEmail" />
+          </div>
+          <div>
+            <label>City</label>
+            <select id="profCity">
+              <option>Pune</option>
+              <option>Mumbai</option>
+              <option>Bangalore</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="saveProfile">Save Profile</button>
+            <button id="delAccount" class="danger">Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">CareConnect demo • Not for real medical use • © <span id="year"></span></footer>
+
+  <script>
+    /*********************\n     * Minimal Frontend "DB"\n     * Stored in localStorage for demo\n     *********************/
+    const DB_KEY = 'careconnect_db_v1';
+    const nowIso = () => new Date().toISOString();
+
+    const seed = {
+      users:[{username:'admin', email:'admin@careconnect.demo', city:'Mumbai', role:'admin', password:'admin123'}],
+      sessions:{current:null},
+      appointments:[],
+      orders:[],
+      medicines:[
+        {id:'MED001', name:'Paracetamol 500mg', price:25, stock:120},
+        {id:'MED002', name:'Ibuprofen 200mg', price:30, stock:70},
+        {id:'MED003', name:'Cetirizine 10mg', price:15, stock:0},
+        {id:'MED004', name:'Amoxicillin 500mg', price:80, stock:35},
+        {id:'MED005', name:'ORS Sachet', price:20, stock:200},
+        {id:'MED006', name:'Vitamin C 1000mg', price:12, stock:300}
+      ],
+      doctors:[
+        {id:'D1', name:'Dr. A. Mehta', city:'Pune', spec:'General Physician'},
+        {id:'D2', name:'Dr. R. Iyer', city:'Mumbai', spec:'Dermatology'},
+        {id:'D3', name:'Dr. S. Rao', city:'Bangalore', spec:'Pediatrics'},
+        {id:'D4', name:'Dr. P. Kulkarni', city:'Pune', spec:'Cardiology'},
+        {id:'D5', name:'Dr. N. Shah', city:'Mumbai', spec:'General Physician'},
+        {id:'D6', name:'Dr. K. Nair', city:'Bangalore', spec:'Dermatology'}
+      ]
+    };
+
+    function loadDB(){
+      const raw = localStorage.getItem(DB_KEY);
+      if(!raw){ localStorage.setItem(DB_KEY, JSON.stringify(seed)); return structuredClone(seed); }
+      try { return JSON.parse(raw); } catch(e){
+        console.warn('DB corrupted, reseeding'); localStorage.setItem(DB_KEY, JSON.stringify(seed)); return structuredClone(seed);
+      }
+    }
+    function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+    let db = loadDB();
+
+    /*********************\n     * Auth utilities\n     *********************/
+    function currentUser(){ return db.sessions.current ? db.users.find(u=>u.username===db.sessions.current) : null }
+    function login(username,password){
+      const user = db.users.find(u=>u.username===username && u.password===password);
+      if(user){ db.sessions.current = user.username; saveDB(db); return {ok:true}; }
+      return {ok:false, msg:'Invalid credentials'};
+    }
+    function register({username,email,password,city}){
+      if(db.users.some(u=>u.username===username)) return {ok:false,msg:'Username already exists'};
+      db.users.push({username, email, password, city, role:'user'});
+      saveDB(db); return {ok:true};
+    }
+
+    /*********************\n     * Render helpers\n     *********************/
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    function show(viewId){
+      ['authView','homeView','servicesView','dashboardView','profileView'].forEach(id=>{
+        document.getElementById(id).classList.toggle('hidden', id!==viewId);
+      });
+    }
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg; t.style.position='fixed'; t.style.bottom='20px'; t.style.right='20px'; t.style.padding='10px 12px'; t.style.background='rgba(0,0,0,.75)'; t.style.border='1px solid rgba(255,255,255,.2)'; t.style.borderRadius='10px'; t.style.zIndex=1000; document.body.appendChild(t); setTimeout(()=>t.remove(),2200);
+    }
+
+    /*********************\n     * KPI counters & dashboard tables\n     *********************/
+    function refreshKPIs(){
+      $('#kpiUsers').textContent = db.users.length;
+      $('#kpiAppts').textContent = db.appointments.length;
+      $('#kpiOrders').textContent = db.orders.length;
+    }
+
+    function renderAppointments(){
+      const user = currentUser();
+      const rows = db.appointments.filter(a => user?.role==='admin' ? true : a.username===user?.username)
+        .map(a=>`<tr><td>${a.city}</td><td>${a.spec}</td><td>${a.date}</td><td>${a.time}</td><td><span class="status ${a.status}">${a.status}</span></td></tr>`).join('');
+      $('#apptTable tbody').innerHTML = rows || `<tr><td colspan="5" class="subtitle">No appointments yet</td></tr>`;
+    }
+
+    function renderOrders(){
+      const user = currentUser();
+      const rows = db.orders.filter(o => user?.role==='admin' ? true : o.username===user?.username)
+        .map(o=>`<tr><td>${o.items.map(i=>i.name+`×${i.qty}`).join(', ')}</td><td>${o.total}</td><td>${new Date(o.createdAt).toLocaleString()}</td><td><span class="status ${o.status}">${o.status}</span></td></tr>`).join('');
+      $('#orderTable tbody').innerHTML = rows || `<tr><td colspan="4" class="subtitle">No orders yet</td></tr>`;
+    }
+
+    function renderAdmin(){
+      const user = currentUser();
+      const panel = document.getElementById('adminPanel');
+      panel.classList.toggle('hidden', user?.role !== 'admin');
+      if(user?.role !== 'admin') return;
+
+      // Pending appointments
+      const apptRows = db.appointments.filter(a=>a.status==='pending').map((a,idx)=>{
+        return `<tr><td>${a.username}</td><td>${a.city}</td><td>${a.spec}</td><td>${a.date}</td><td>${a.time}</td>
+          <td class="row"><button data-approve-appt="${a.id}">Approve</button><button class="danger" data-reject-appt="${a.id}">Reject</button></td></tr>`;
+      }).join('');
+      $('#adminAppt tbody').innerHTML = apptRows || `<tr><td colspan="6" class="subtitle">No pending appointments</td></tr>`;
+
+      // Pending orders
+      const orderRows = db.orders.filter(o=>o.status==='pending').map(o=>{
+        return `<tr><td>${o.username}</td><td>${o.items.map(i=>i.name+`×${i.qty}`).join(', ')}</td><td>₹${o.total}</td>
+        <td class="row"><button data-approve-order="${o.id}">Approve</button><button class="danger" data-reject-order="${o.id}">Reject</button></td></tr>`;
+      }).join('');
+      $('#adminOrders tbody').innerHTML = orderRows || `<tr><td colspan="4" class="subtitle">No pending orders</td></tr>`;
+
+      // Users
+      const userRows = db.users.map(u=>`<tr><td>${u.username}</td><td>${u.email}</td><td>${u.city}</td><td>${u.role}</td></tr>`).join('');
+      $('#adminUsers tbody').innerHTML = userRows;
+
+      // DB dump
+      $('#dbDump').textContent = JSON.stringify(db, null, 2);
+    }
+
+    /*********************\n     * Doctors search & booking\n     *********************/
+    function searchDoctors(){
+      const city = $('#docCity').value; const spec = $('#docSpec').value;
+      const results = db.doctors.filter(d=>d.city===city && (spec? d.spec===spec : true));
+      const html = results.map(d=>`<div class="row" style="justify-content:space-between; border-bottom:1px dashed rgba(255,255,255,.12); padding:8px 0">
+        <div><b>${d.name}</b> — <span class="subtitle">${d.spec} • ${d.city}</span></div>
+        <div class="row"><span class="pill">₹599</span><button data-doc="${d.id}" class="secondary">Select</button></div>
+      </div>`).join('') || `<p class="subtitle">No doctors found</p>`;
+      $('#doctorResults').innerHTML = html;
+    }
+
+    function bookAppointment(){
+      const user = currentUser(); if(!user){ toast('Please login'); location.hash = '#auth'; return; }
+      const city = $('#docCity').value; const spec = $('#docSpec').value; const date=$('#docDate').value; const time=$('#docTime').value; const notes=$('#docNotes').value;
+      if(!date || !time){ toast('Pick date & time'); return; }
+      const id = 'APT_'+Math.random().toString(36).slice(2,8).toUpperCase();
+      db.appointments.push({id, username:user.username, city, spec, date, time, notes, status:'pending', createdAt:nowIso()});
+      saveDB(db); toast('Appointment requested. Awaiting admin approval.');
+      renderAppointments(); renderAdmin(); refreshKPIs();
+    }
+
+    /*********************\n     * Medicine list, cart & checkout\n     *********************/
+    let cart = [];
+
+    function renderMedicines(filter=''){
+      const meds = db.medicines.filter(m=>m.name.toLowerCase().includes(filter.toLowerCase()));
+      const html = `<table class="table"><thead><tr><th>Name</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>`+
+        meds.map(m=>`<tr><td>${m.name}</td><td>₹${m.price}</td><td>${m.stock>0? m.stock : '<span class="status rejected">Out of stock</span>'}</td>
+          <td>${m.stock>0? `<button data-add-med="${m.id}">Add</button>`: ''}</td></tr>`).join('')+
+      `</tbody></table>`;
+      $('#medicineList').innerHTML = html;
+    }
+
+    function addToCart(id){
+      const med = db.medicines.find(m=>m.id===id); if(!med || med.stock<=0) return;
+      const existing = cart.find(c=>c.id===id);
+      if(existing){ existing.qty++; } else { cart.push({id:med.id, name:med.name, price:med.price, qty:1}); }
+      updateCartUI();
+    }
+
+    function updateCartUI(){
+      const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      $('#cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
+      $('#cartTotal').textContent = total;
+    }
+
+    function placeOrder(e){
+      e.preventDefault();
+      const user = currentUser(); if(!user){ toast('Please login'); location.hash = '#auth'; return; }
+      if(cart.length===0){ toast('Your cart is empty'); return; }
+      // Simple validation for payment fields
+      const addr = $('#shipAddress').value.trim(); const nm=$('#cardName').value.trim(); const num=$('#cardNumber').value.trim(); const exp=$('#cardExp').value.trim(); const cvv=$('#cardCvv').value.trim();
+      if(!addr || !nm || !num || !exp || !cvv){ toast('Complete payment details'); return; }
+
+      // Deduct provisional stock
+      cart.forEach(item=>{
+        const med = db.medicines.find(m=>m.id===item.id); if(med) med.stock = Math.max(0, med.stock - item.qty);
+      });
+
+      const id = 'ORD_'+Math.random().toString(36).slice(2,8).toUpperCase();
+      const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      db.orders.push({id, username:user.username, items:structuredClone(cart), total, status:'pending', createdAt:nowIso(), address:$('#shipAddress').value});
+      saveDB(db);
+      cart = []; updateCartUI(); renderMedicines($('#medSearch').value); renderOrders(); renderAdmin(); refreshKPIs();
+      toast('Payment received. Order placed and awaiting admin approval.');
+      $('#checkoutForm').reset();
+    }
+
+    /*********************\n     * Router & session\n     *********************/
+    function route(){
+      const user = currentUser();
+      const hash = location.hash.replace('#','');
+      if(!user){ show('authView'); return; }
+      switch(hash){
+        case 'services': show('servicesView'); break;
+        case 'dashboard': show('dashboardView'); break;
+        case 'profile': show('profileView'); break;
+        case 'home': default: show('homeView'); break;
+      }
+      // Update dynamic parts
+      refreshKPIs(); renderAppointments(); renderOrders(); renderAdmin();
+      // Profile fields
+      if(user){ $('#profUser').value=user.username; $('#profEmail').value=user.email||''; $('#profCity').value=user.city||'Pune'; }
+    }
+
+    /*********************\n     * Admin actions (delegated)\n     *********************/
+    document.addEventListener('click', (e)=>{
+      const ap = e.target.getAttribute('data-approve-appt');
+      if(ap){ const a = db.appointments.find(x=>x.id===ap); if(a){ a.status='approved'; saveDB(db); renderAppointments(); renderAdmin(); toast('Appointment approved'); } }
+      const rp = e.target.getAttribute('data-reject-appt');
+      if(rp){ const a = db.appointments.find(x=>x.id===rp); if(a){ a.status='rejected'; saveDB(db); renderAppointments(); renderAdmin(); toast('Appointment rejected'); } }
+      const ao = e.target.getAttribute('data-approve-order');
+      if(ao){ const o = db.orders.find(x=>x.id===ao); if(o){ o.status='approved'; saveDB(db); renderOrders(); renderAdmin(); toast('Order approved'); } }
+      const ro = e.target.getAttribute('data-reject-order');
+      if(ro){ const o = db.orders.find(x=>x.id===ro); if(o){ o.status='rejected'; saveDB(db); renderOrders(); renderAdmin(); toast('Order rejected'); } }
+      const doc = e.target.getAttribute('data-doc');
+      if(doc){ toast('Doctor selected'); }
+      const add = e.target.getAttribute('data-add-med');
+      if(add){ addToCart(add); }
+    });
+
+    /*********************\n     * Event bindings\n     *********************/
+    // Auth
+    $('#loginForm').addEventListener('submit', (e)=>{ e.preventDefault(); const u=$('#loginUser').value.trim(); const p=$('#loginPass').value.trim(); const r=login(u,p); if(r.ok){ location.hash='#home'; route(); toast('Signed in'); } else { toast(r.msg); } });
+    $('#quickAdmin').addEventListener('click', ()=>{ const r=login('admin','admin123'); if(r.ok){ location.hash='#dashboard'; route(); toast('Logged in as admin'); } });
+    $('#registerForm').addEventListener('submit', (e)=>{ e.preventDefault(); const payload={ username:$('#regUser').value.trim(), email:$('#regEmail').value.trim(), password:$('#regPass').value.trim(), city:$('#regCity').value };
+      const r=register(payload); if(r.ok){ toast('Account created. You can log in now.'); $('#registerForm').reset(); } else { toast(r.msg); } });
+    $('#logoutBtn').addEventListener('click', ()=>{ db.sessions.current=null; saveDB(db); location.hash=''; route(); toast('Logged out'); });
+
+    // Doctors
+    $('#findDoctors').addEventListener('click', searchDoctors);
+    $('#bookDoctor').addEventListener('click', bookAppointment);
+    $('#quickBook').addEventListener('click', ()=>{ location.hash='#services'; $('#docCity').value=$('#quickCity').value; $('#docDate').value=$('#quickDate').value; searchDoctors(); route(); });
+
+    // Medicines
+    $('#medSearch').addEventListener('input', (e)=> renderMedicines(e.target.value));
+    $('#resetMed').addEventListener('click', ()=>{ $('#medSearch').value=''; renderMedicines(''); });
+    $('#checkoutForm').addEventListener('submit', placeOrder);
+
+    // Profile
+    $('#saveProfile').addEventListener('click', ()=>{ const u=currentUser(); if(!u) return; u.email=$('#profEmail').value.trim(); u.city=$('#profCity').value; saveDB(db); toast('Profile saved'); renderAdmin(); });
+    $('#delAccount').addEventListener('click', ()=>{ const u=currentUser(); if(!u) return; if(!confirm('This will delete your account & data. Continue?')) return; db.users = db.users.filter(x=>x.username!==u.username); if(u.role==='admin'){ alert('Cannot delete admin in demo'); return; } db.sessions.current=null; saveDB(db); route(); });
+
+    // Admin wipe
+    $('#wipeDb').addEventListener('click', ()=>{ if(confirm('Reset the demo database to factory seed?')){ localStorage.removeItem(DB_KEY); db=loadDB(); route(); toast('Database reset'); } });
+
+    // Misc
+    document.getElementById('year').textContent = new Date().getFullYear();
+    $('#quickOrder').addEventListener('click', ()=>{ location.hash='#services'; route(); document.getElementById('checkoutForm').scrollIntoView({behavior:'smooth'}); });
+
+    // Init
+    renderMedicines('');
+    route();
+    window.addEventListener('hashchange', route);
+  </script>
+</body>
+</html>
